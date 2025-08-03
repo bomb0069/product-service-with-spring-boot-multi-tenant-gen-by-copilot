@@ -1,0 +1,37 @@
+version: "3.8"
+
+services:
+  product-api-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: product-api-dev
+    ports:
+      - "8080:8080"
+      - "35729:35729" # LiveReload port
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_DATASOURCE_URL=jdbc:h2:mem:productdb
+      - SPRING_H2_CONSOLE_ENABLED=true
+      - SPRING_DEVTOOLS_RESTART_ENABLED=true
+      - SPRING_DEVTOOLS_LIVERELOAD_ENABLED=true
+    volumes:
+      - .:/app
+      - maven_cache:/root/.m2
+    working_dir: /app
+    networks:
+      - product-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  maven_cache:
+
+networks:
+  product-network:
+    driver: bridge

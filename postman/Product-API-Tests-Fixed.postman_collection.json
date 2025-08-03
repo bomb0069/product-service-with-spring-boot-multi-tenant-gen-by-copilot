@@ -1,0 +1,655 @@
+{
+  "info": {
+    "name": "Product API Multi-Tenant Tests",
+    "description": "Comprehensive API tests for multi-tenant product management system",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "Get Health Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Health check returns 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is less than 2000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/actuator/health",
+              "host": ["{{base_url}}"],
+              "path": ["actuator", "health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Setup - Get Existing Products",
+      "item": [
+        {
+          "name": "Get Tenant1 Products",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Products retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Set product IDs from existing data",
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.content && response.content.length > 0) {",
+                  "        pm.collectionVariables.set('tenant1_product1_id', response.content[0].id);",
+                  "        console.log('Set tenant1_product1_id to:', response.content[0].id);",
+                  "    }",
+                  "    if (response.content && response.content.length > 1) {",
+                  "        pm.collectionVariables.set('tenant1_product2_id', response.content[1].id);",
+                  "        console.log('Set tenant1_product2_id to:', response.content[1].id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products?page=0&size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Tenant2 Products",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Products retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Set product IDs from existing data",
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.content && response.content.length > 0) {",
+                  "        pm.collectionVariables.set('tenant2_product1_id', response.content[0].id);",
+                  "        console.log('Set tenant2_product1_id to:', response.content[0].id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant2"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products?page=0&size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tenant 1 - Product Tests",
+      "item": [
+        {
+          "name": "Create New Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Product creation handled correctly', function () {",
+                  "    // Accept both 201 (created) and 409 (already exists)",
+                  "    pm.expect([201, 409]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    pm.test('Product data matches input', function () {",
+                  "        const response = pm.response.json();",
+                  "        const requestBody = JSON.parse(pm.request.body.raw);",
+                  "        pm.expect(response.name).to.eql(requestBody.name);",
+                  "        pm.expect(response.sku).to.eql(requestBody.sku);",
+                  "        pm.expect(parseFloat(response.price)).to.eql(requestBody.price);",
+                  "    });",
+                  "    ",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('new_product_id', response.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Product Newman\",\n  \"description\": \"Product created by Newman tests\",\n  \"sku\": \"NEWMAN_TEST_001\",\n  \"price\": 99.99,\n  \"category\": \"Test\",\n  \"brand\": \"TestBrand\",\n  \"stockQuantity\": 10\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products"]
+            }
+          }
+        },
+        {
+          "name": "Get Product by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Product retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Product data is valid', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('id');",
+                  "    pm.expect(response).to.have.property('name');",
+                  "    pm.expect(response).to.have.property('sku');",
+                  "    pm.expect(response).to.have.property('price');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/{{tenant1_product1_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "{{tenant1_product1_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get All Products",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Products retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has pagination structure', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('content');",
+                  "    pm.expect(response).to.have.property('totalElements');",
+                  "});",
+                  "",
+                  "pm.test('All products have required fields', function () {",
+                  "    const response = pm.response.json();",
+                  "    if (response.content.length > 0) {",
+                  "        response.content.forEach(product => {",
+                  "            pm.expect(product).to.have.property('id');",
+                  "            pm.expect(product).to.have.property('name');",
+                  "            pm.expect(product).to.have.property('sku');",
+                  "            pm.expect(product).to.have.property('price');",
+                  "        });",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products?page=0&size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Products by Category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Category products retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response structure is valid', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('content');",
+                  "    pm.expect(response).to.have.property('totalElements');",
+                  "});",
+                  "",
+                  "pm.test('Products belong to correct category', function () {",
+                  "    const response = pm.response.json();",
+                  "    if (response.content.length > 0) {",
+                  "        response.content.forEach(product => {",
+                  "            pm.expect(product.category).to.eql('Electronics');",
+                  "        });",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/category/Electronics?page=0&size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "category", "Electronics"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Products by Brand",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Brand products retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response structure is valid', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('content');",
+                  "});",
+                  "",
+                  "pm.test('Products belong to correct brand', function () {",
+                  "    const response = pm.response.json();",
+                  "    if (response.content.length > 0) {",
+                  "        response.content.forEach(product => {",
+                  "            pm.expect(product.brand).to.eql('Apple');",
+                  "        });",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/brand/Apple?page=0&size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "brand", "Apple"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tenant 2 - Product Tests",
+      "item": [
+        {
+          "name": "Get All Products (Tenant 2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Products retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response structure is valid', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('content');",
+                  "    pm.expect(response).to.have.property('totalElements');",
+                  "});",
+                  "",
+                  "pm.test('Products are different from tenant 1', function () {",
+                  "    const response = pm.response.json();",
+                  "    // Should not contain tenant 1 test product",
+                  "    const testProduct = response.content.find(p => p.sku === 'NEWMAN_TEST_001');",
+                  "    pm.expect(testProduct).to.be.undefined;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant2"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products?page=0&size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Multi-Tenant Isolation Tests",
+      "item": [
+        {
+          "name": "Tenant 1 Cannot Access Tenant 2 Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Access denied to other tenant product', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Error indicates product not found', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.include('not found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/{{tenant2_product1_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "{{tenant2_product1_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Tenant 2 Cannot Access Tenant 1 Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Access denied to other tenant product', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Error indicates product not found', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.include('not found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant2"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/{{tenant1_product1_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "{{tenant1_product1_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Handling Tests",
+      "item": [
+        {
+          "name": "Invalid Product ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Product not found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Error message indicates product not found', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.include('not found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/99999",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "99999"]
+            }
+          }
+        },
+        {
+          "name": "Invalid Product Data",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Validation error for invalid data', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error response contains validation details', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('message');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"sku\": \"\",\n  \"price\": -100,\n  \"stockQuantity\": -1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "tenant1_product1_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "tenant1_product2_id",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "tenant2_product1_id",
+      "value": "6",
+      "type": "string"
+    },
+    {
+      "key": "new_product_id",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "collection": "postman/Product-API-Tests.postman_collection.json",
+  "environment": "postman/test-environment.json",
+  "globals": {},
+  "iterationCount": 1,
+  "timeoutRequest": 10000,
+  "timeoutScript": 5000,
+  "delayRequest": 500,
+  "ignoreRedirects": false,
+  "insecure": false,
+  "reporters": ["cli", "html", "json"],
+  "reporter": {
+    "html": {
+      "export": "test-reports/api-test-report.html",
+      "template": null
+    },
+    "json": {
+      "export": "test-reports/api-test-results.json"
+    }
+  },
+  "color": "auto",
+  "verbose": true,
+  "bail": false
+}

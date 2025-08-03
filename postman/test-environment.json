@@ -1,0 +1,25 @@
+{
+  "id": "product-api-test-env",
+  "name": "Product API Test Environment",
+  "values": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "tenant1_id",
+      "value": "tenant1",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "tenant2_id",
+      "value": "tenant2",
+      "enabled": true,
+      "type": "default"
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

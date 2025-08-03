@@ -1,0 +1,24 @@
+{
+  "name": "product-api-tests",
+  "version": "1.0.0",
+  "description": "Automated API tests for multi-tenant product management system",
+  "scripts": {
+    "test": "./run-api-tests.sh",
+    "test:api": "newman run postman/Product-API-Tests.postman_collection.json --environment postman/test-environment.json --reporters cli,html --reporter-html-export test-reports/api-test-report.html",
+    "test:ci": "newman run postman/Product-API-Tests.postman_collection.json --environment postman/test-environment.json --reporters cli,junit --reporter-junit-export test-reports/junit-results.xml",
+    "install-newman": "npm install -g newman newman-reporter-html"
+  },
+  "devDependencies": {
+    "newman": "^6.1.2",
+    "newman-reporter-html": "^1.0.5"
+  },
+  "keywords": [
+    "api-testing",
+    "newman",
+    "postman",
+    "multi-tenant",
+    "spring-boot"
+  ],
+  "author": "Product API Team",
+  "license": "MIT"
+}

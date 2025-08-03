@@ -1,0 +1,917 @@
+{
+  "info": {
+    "name": "Product API Multi-Tenant Tests",
+    "description": "Comprehensive API tests for multi-tenant product management system",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "Get Health Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Health check returns 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is less than 2000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/actuator/health",
+              "host": ["{{base_url}}"],
+              "path": ["actuator", "health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tenant 1 - Product Management",
+      "item": [
+        {
+          "name": "Create Product - iPhone 15",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Product created successfully', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response has valid product structure', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('id');",
+                  "    pm.expect(response).to.have.property('name');",
+                  "    pm.expect(response).to.have.property('description');",
+                  "    pm.expect(response).to.have.property('sku');",
+                  "    pm.expect(response).to.have.property('price');",
+                  "    pm.expect(response).to.have.property('category');",
+                  "    pm.expect(response).to.have.property('brand');",
+                  "    pm.expect(response).to.have.property('stockQuantity');",
+                  "    pm.expect(response).to.have.property('createdAt');",
+                  "    pm.expect(response).to.have.property('updatedAt');",
+                  "});",
+                  "",
+                  "pm.test('Product data matches input', function () {",
+                  "    const response = pm.response.json();",
+                  "    const requestBody = JSON.parse(pm.request.body.raw);",
+                  "    ",
+                  "    pm.expect(response.name).to.eql(requestBody.name);",
+                  "    pm.expect(response.description).to.eql(requestBody.description);",
+                  "    pm.expect(response.sku).to.eql(requestBody.sku);",
+                  "    pm.expect(parseFloat(response.price)).to.eql(requestBody.price);",
+                  "    pm.expect(response.category).to.eql(requestBody.category);",
+                  "    pm.expect(response.brand).to.eql(requestBody.brand);",
+                  "    pm.expect(response.stockQuantity).to.eql(requestBody.stockQuantity);",
+                  "});",
+                  "",
+                  "pm.test('ID is a valid number', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.id).to.be.a('number');",
+                  "    pm.expect(response.id).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test('Timestamps are valid', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(new Date(response.createdAt)).to.be.a('date');",
+                  "    pm.expect(new Date(response.updatedAt)).to.be.a('date');",
+                  "});",
+                  "",
+                  "// Store product ID for subsequent tests",
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('tenant1_product1_id', response.id);",
+                  "    pm.collectionVariables.set('tenant1_product1_sku', response.sku);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"iPhone 15 Pro\",\n  \"description\": \"Latest iPhone with advanced features\",\n  \"sku\": \"IPHONE15PRO\",\n  \"price\": 1099.99,\n  \"category\": \"Electronics\",\n  \"brand\": \"Apple\",\n  \"stockQuantity\": 50\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products"]
+            }
+          }
+        },
+        {
+          "name": "Create Product - MacBook Air",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Product created successfully', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Product data matches input', function () {",
+                  "    const response = pm.response.json();",
+                  "    const requestBody = JSON.parse(pm.request.body.raw);",
+                  "    ",
+                  "    pm.expect(response.name).to.eql(requestBody.name);",
+                  "    pm.expect(response.description).to.eql(requestBody.description);",
+                  "    pm.expect(response.sku).to.eql(requestBody.sku);",
+                  "    pm.expect(parseFloat(response.price)).to.eql(requestBody.price);",
+                  "    pm.expect(response.category).to.eql(requestBody.category);",
+                  "    pm.expect(response.brand).to.eql(requestBody.brand);",
+                  "    pm.expect(response.stockQuantity).to.eql(requestBody.stockQuantity);",
+                  "});",
+                  "",
+                  "// Store product ID for subsequent tests",
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('tenant1_product2_id', response.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"MacBook Air M2\",\n  \"description\": \"Lightweight laptop with M2 chip\",\n  \"sku\": \"MACBOOKAIR_M2\",\n  \"price\": 1299.99,\n  \"category\": \"Electronics\",\n  \"brand\": \"Apple\",\n  \"stockQuantity\": 25\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products"]
+            }
+          }
+        },
+        {
+          "name": "Get Product by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Product retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Product ID matches requested ID', function () {",
+                  "    const response = pm.response.json();",
+                  "    const requestedId = pm.collectionVariables.get('tenant1_product1_id');",
+                  "    pm.expect(response.id).to.eql(parseInt(requestedId));",
+                  "});",
+                  "",
+                  "pm.test('Product data is complete and valid', function () {",
+                  "    const response = pm.response.json();",
+                  "    ",
+                  "    pm.expect(response.name).to.eql('iPhone 15 Pro');",
+                  "    pm.expect(response.description).to.eql('Latest iPhone with advanced features');",
+                  "    pm.expect(response.sku).to.eql('IPHONE15PRO');",
+                  "    pm.expect(parseFloat(response.price)).to.eql(1099.99);",
+                  "    pm.expect(response.category).to.eql('Electronics');",
+                  "    pm.expect(response.brand).to.eql('Apple');",
+                  "    pm.expect(response.stockQuantity).to.eql(50);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/{{tenant1_product1_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "{{tenant1_product1_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get All Products",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Products retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has pagination structure', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('content');",
+                  "    pm.expect(response).to.have.property('totalElements');",
+                  "    pm.expect(response).to.have.property('totalPages');",
+                  "    pm.expect(response).to.have.property('size');",
+                  "    pm.expect(response).to.have.property('number');",
+                  "});",
+                  "",
+                  "pm.test('Contains expected number of products', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.totalElements).to.be.at.least(2);",
+                  "    pm.expect(response.content.length).to.be.at.least(2);",
+                  "});",
+                  "",
+                  "pm.test('All products have required fields', function () {",
+                  "    const response = pm.response.json();",
+                  "    response.content.forEach(product => {",
+                  "        pm.expect(product).to.have.property('id');",
+                  "        pm.expect(product).to.have.property('name');",
+                  "        pm.expect(product).to.have.property('sku');",
+                  "        pm.expect(product).to.have.property('price');",
+                  "        pm.expect(product).to.have.property('stockQuantity');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products?page=0&size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search Products by Name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Search results retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Search returns relevant results', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.totalElements).to.be.at.least(1);",
+                  "    ",
+                  "    const foundProduct = response.content.find(p => p.name === 'iPhone 15 Pro');",
+                  "    pm.expect(foundProduct).to.not.be.undefined;",
+                  "    pm.expect(foundProduct.sku).to.eql('IPHONE15PRO');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/search?query=iPhone&page=0&size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "search"],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "iPhone"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Products by Category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Category products retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('All products belong to requested category', function () {",
+                  "    const response = pm.response.json();",
+                  "    response.content.forEach(product => {",
+                  "        pm.expect(product.category).to.eql('Electronics');",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test('Contains expected products', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.totalElements).to.be.at.least(2);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/category/Electronics?page=0&size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "category", "Electronics"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Products by Brand",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Brand products retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('All products belong to requested brand', function () {",
+                  "    const response = pm.response.json();",
+                  "    response.content.forEach(product => {",
+                  "        pm.expect(product.brand).to.eql('Apple');",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test('Contains expected Apple products', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.totalElements).to.be.at.least(2);",
+                  "    ",
+                  "    const productNames = response.content.map(p => p.name);",
+                  "    pm.expect(productNames).to.include('iPhone 15 Pro');",
+                  "    pm.expect(productNames).to.include('MacBook Air M2');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/brand/Apple?page=0&size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "brand", "Apple"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Product updated successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Updated data is correct', function () {",
+                  "    const response = pm.response.json();",
+                  "    const requestBody = JSON.parse(pm.request.body.raw);",
+                  "    ",
+                  "    pm.expect(response.name).to.eql(requestBody.name);",
+                  "    pm.expect(response.description).to.eql(requestBody.description);",
+                  "    pm.expect(parseFloat(response.price)).to.eql(requestBody.price);",
+                  "    pm.expect(response.stockQuantity).to.eql(requestBody.stockQuantity);",
+                  "});",
+                  "",
+                  "pm.test('ID remains unchanged', function () {",
+                  "    const response = pm.response.json();",
+                  "    const expectedId = pm.collectionVariables.get('tenant1_product1_id');",
+                  "    pm.expect(response.id).to.eql(parseInt(expectedId));",
+                  "});",
+                  "",
+                  "pm.test('Updated timestamp is more recent', function () {",
+                  "    const response = pm.response.json();",
+                  "    const updatedAt = new Date(response.updatedAt);",
+                  "    const createdAt = new Date(response.createdAt);",
+                  "    pm.expect(updatedAt.getTime()).to.be.at.least(createdAt.getTime());",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"iPhone 15 Pro Max\",\n  \"description\": \"Latest iPhone with advanced features and larger screen\",\n  \"sku\": \"IPHONE15PRO\",\n  \"price\": 1199.99,\n  \"category\": \"Electronics\",\n  \"brand\": \"Apple\",\n  \"stockQuantity\": 45\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/products/{{tenant1_product1_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "{{tenant1_product1_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tenant 2 - Product Management",
+      "item": [
+        {
+          "name": "Create Product - Samsung Galaxy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Product created successfully', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Product data matches input', function () {",
+                  "    const response = pm.response.json();",
+                  "    const requestBody = JSON.parse(pm.request.body.raw);",
+                  "    ",
+                  "    pm.expect(response.name).to.eql(requestBody.name);",
+                  "    pm.expect(response.sku).to.eql(requestBody.sku);",
+                  "    pm.expect(parseFloat(response.price)).to.eql(requestBody.price);",
+                  "    pm.expect(response.brand).to.eql(requestBody.brand);",
+                  "});",
+                  "",
+                  "// Store product ID for subsequent tests",
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('tenant2_product1_id', response.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant2"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Samsung Galaxy S24\",\n  \"description\": \"Latest Samsung flagship smartphone\",\n  \"sku\": \"GALAXY_S24\",\n  \"price\": 899.99,\n  \"category\": \"Electronics\",\n  \"brand\": \"Samsung\",\n  \"stockQuantity\": 75\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products"]
+            }
+          }
+        },
+        {
+          "name": "Get All Products (Tenant 2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Products retrieved successfully', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Only contains tenant 2 products', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.totalElements).to.eql(1);",
+                  "    pm.expect(response.content[0].name).to.eql('Samsung Galaxy S24');",
+                  "});",
+                  "",
+                  "pm.test('Does not contain tenant 1 products', function () {",
+                  "    const response = pm.response.json();",
+                  "    const productNames = response.content.map(p => p.name);",
+                  "    pm.expect(productNames).to.not.include('iPhone 15 Pro Max');",
+                  "    pm.expect(productNames).to.not.include('MacBook Air M2');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant2"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products?page=0&size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Multi-Tenant Isolation Tests",
+      "item": [
+        {
+          "name": "Tenant 1 Cannot Access Tenant 2 Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Access denied to other tenant product', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Error message indicates product not found', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.include('not found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/{{tenant2_product1_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "{{tenant2_product1_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Tenant 2 Cannot Access Tenant 1 Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Access denied to other tenant product', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Error message indicates product not found', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.include('not found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant2"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/{{tenant1_product1_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "{{tenant1_product1_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Handling Tests",
+      "item": [
+        {
+          "name": "Missing Tenant Header",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Bad request for missing tenant header', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error message mentions missing tenant', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message.toLowerCase()).to.include('tenant');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products"]
+            }
+          }
+        },
+        {
+          "name": "Invalid Product ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Product not found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Error message indicates product not found', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.include('not found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/99999",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "99999"]
+            }
+          }
+        },
+        {
+          "name": "Invalid Product Data",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Validation error for invalid data', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error response contains validation details', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('message');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"sku\": \"\",\n  \"price\": -100,\n  \"stockQuantity\": -1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cleanup",
+      "item": [
+        {
+          "name": "Delete Tenant 1 Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Product deleted successfully', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/{{tenant1_product1_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "{{tenant1_product1_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Verify Product Deleted",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Product no longer exists', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Tenant-ID",
+                "value": "tenant1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/{{tenant1_product1_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products", "{{tenant1_product1_id}}"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "tenant1_product1_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tenant1_product1_sku",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tenant1_product2_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tenant2_product1_id",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
